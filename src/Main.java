@@ -37,6 +37,12 @@ public class Main {
             // Fetch & fill player stats
             JsonReader.fillPlayerStatsFromApi(t);
 
+            java.nio.file.Path file = HtmlReport.writeTeamReport(t);
+            System.out.println("Wrote report to: " + file);
+
+            // Open in default browser (Windows/macOS/Linux supported)
+            java.awt.Desktop.getDesktop().browse(file.toUri());
+
             // Print team header
             System.out.println();
             System.out.println("Team: " + t.getTeamName() + " | Record: " + t.getRecord());
