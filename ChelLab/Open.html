@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChelLab • Club scouting</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#101d34;font:15px Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1150px,94%);margin:auto}header{background:#101d34;color:white}
+nav,form,.row,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{padding:18px 0;justify-content:space-between}
+.logo{font:bold italic 25px Arial;letter-spacing:-1px}.logo b{color:#bcff54}button,input{font:inherit;border:0;border-radius:8px;padding:11px 15px;color:inherit}
+input{background:#26364e;min-width:0;width:265px}input::placeholder{color:#bdc9dc}
+button{cursor:pointer;font-weight:bold;background:white}form button{background:#bcff54;color:#101d34}button:hover{filter:brightness(.93)}
+#message,small,footer{color:#536780;font-size:13px;line-height:1.5}#message{margin:16px 0}
+.hero{padding:30px 4%;border-radius:18px;background:linear-gradient(115deg,#12254a,#1945ae);color:white;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-55px;top:-66px;width:510px;transform:rotate(-19deg);opacity:.21;pointer-events:none}
+.hero .row{position:relative;gap:4vw}h1{font:bold italic clamp(32px,5vw,62px) Arial;letter-spacing:-2px;margin:7px 0 24px;overflow-wrap:anywhere}
+label,.tag{display:block;font-size:11px;font-weight:bold;letter-spacing:1.35px;text-transform:uppercase}.hero label{color:#c8dafe;margin-bottom:6px}.hero strong{font-size:23px}.tag{color:#bcff54}
+h2{font-size:21px;letter-spacing:-.6px;margin:24px 0 13px}.games{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.games button,section{background:white;border:1px solid #dfe5ef;border-radius:13px}.games button{text-align:left;min-width:0;padding:16px}
+.games small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:9px}.games strong{font-size:21px}
+i{font: bold 12px Arial;display:inline-block;background:#dbf8e9;color:#08784f;padding:6px;border-radius:6px;margin-right:9px}.loss{background:#ffe5e7;color:#af2941}
+section{overflow:hidden;margin:22px 0 12px}.tabs{padding:0 18px;gap:18px}.tabs button{color:#536780;padding:16px 0;border-radius:0;border-bottom:3px solid transparent;font-size:14px}.tabs .on{color:#194edd;border-color:currentColor}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}th,td{padding:15px 13px;border-top:1px solid #e8edf5}th{background:#f6f8fb;color:#50617a;font-size:12px}th button{background:none;padding:0}
+td:first-child,th:first-child{text-align:left;padding-left:20px;position:sticky;left:0;background:white}td:first-child{font-weight:bold}td button{color:#1646bc;padding:0;background:none}tr:hover td{background:#f5f9ff}.sorted{color:#194edd;font-weight:bold}
+dialog{border:none;padding:24px;border-radius:16px;color:inherit;width:min(660px,95%)}dialog::backdrop{background:#071328aa}dialog button{float:right;background:#eef2f8}footer{padding-bottom:32px}
+@media(max-width:740px){.games{display:flex;overflow:auto}.games button{min-width:145px}.hero svg{opacity:.09}.hero strong{font-size:18px}.tabs{gap:12px}form{width:100%}input{flex:1}td,th{padding:13px 9px}.hero{padding:22px}.tabs button{font-size:13px}}
+</style>
+<header><nav><div class="logo"><b>///</b> ChelLab</div>
+<form id="search"><input id="club" required maxlength="80" placeholder="Exact club name" aria-label="Exact club name"><button>Find club →</button></form></nav></header>
+<main><div id="message" role="status"></div>
+<div class="hero">
+<svg viewBox="0 0 500 270" fill="none" stroke="white" stroke-width="3" aria-hidden="true">
+<rect x="4" y="4" width="492" height="262" rx="92"/><path d="M250 4V266M148 4V266M352 4V266M46 19V251M454 19V251"/>
+<circle cx="250" cy="135" r="50"/><circle cx="95" cy="76" r="37"/><circle cx="95" cy="194" r="37"/><circle cx="405" cy="76" r="37"/><circle cx="405" cy="194" r="37"/></svg>
+<div id="summary"></div></div>
+<h2 id="formTitle"></h2><div class="games" id="games"></div>
+<section><div class="tabs" id="tabs"></div><div class="scroll" id="grid"></div></section>
+<footer id="note"></footer></main>
+<dialog id="detail"><button onclick="this.parentNode.close()">Close</button><div id="body"></div></dialog>
+<script>
+const sample =
+{"teamData":{"name":"Ronaszn","record":"59-34-5","rankingPoints":"445","clubId":"7577"},"clubRating":{"Club Overall Rating":82,"Club Offense Rating":85,"Club Defense Rating":77},"memberData":[{"Username":"jhil101","Position":"C","Games Played":"94","Goals":"206","Assists":"123","Points":"329","Shots":"455","Shot %":"45.3","Pass %":"76.5","FO %":"58.5","Hits":"371","PIM":"88","+/-":"75","Takeaways":"287","Giveaways":"754","Blocked shots":"70","Win %":"64","Goalie games played":"0","GAA":"0.00","Save %":"0.000","Shutouts":"0","Goalie saves":"0","Goalie wins":"0","Interceptions":"68","GPs":"94","overallRating":{"Overall Rating":85,"playstyle":"Dangler"}},{"Username":"Spiceeyquacc","Position":"C","Games Played":"71","Goals":"106","Assists":"97","Points":"203","Shots":"413","Shot %":"25.7","Pass %":"74.7","FO %":"60.6","Hits":"363","PIM":"150","+/-":"52","Takeaways":"166","Giveaways":"523","Blocked shots":"62","Win %":"59","Goalie games played":"17","GAA":"5.32","Save %":"69.000","Shutouts":"1","Goalie saves":"179","Goalie wins":"8","Interceptions":"23","GPs":"88","overallRating":{"Overall Rating":84,"playstyle":"Dangler"}},{"Username":"xErneshx","Position":"D","Games Played":"68","Goals":"42","Assists":"84","Points":"126","Shots":"178","Shot %":"23.6","Pass %":"74.0","FO %":"0.0","Hits":"670","PIM":"171","+/-":"35","Takeaways":"139","Giveaways":"373","Blocked shots":"45","Win %":"57","Goalie games played":"0","GAA":"0.00","Save %":"0.000","Shutouts":"0","Goalie saves":"0","Goalie wins":"0","Interceptions":"17","GPs":"68","overallRating":{"Overall Rating":83,"playstyle":"Two-way Defenseman"}},{"Username":"Swords19","Position":"LW","Games Played":"71","Goals":"53","Assists":"84","Points":"137","Shots":"318","Shot %":"16.7","Pass %":"75.3","FO %":"31.9","Hits":"31","PIM":"58","+/-":"-5","Takeaways":"143","Giveaways":"453","Blocked shots":"41","Win %":"52","Goalie games played":"9","GAA":"7.24","Save %":"57.000","Shutouts":"0","Goalie saves":"61","Goalie wins":"3","Interceptions":"18","GPs":"80","overallRating":{"Overall Rating":74,"playstyle":"Dangler"}}],"recentGames":{"RegularSeason":[{"timestamp":1798607028,"clubs":{"7577":{"gfraw":"5","garaw":"0","shots":"15","opponentClubId":"85850","details":{"name":"Ronaszn"}},"85850":{"gfraw":"0","garaw":"5","shots":"8","opponentClubId":"7577","details":{"name":"GoldenGophers"}}},"players":{"7577":{"1848499591":{"playername":"jhil101","rankpoints":"24616","skgoals":"2","skassists":"2","skhits":"2","skshots":"6","skpim":"0","skplusmin":"4"},"2009873479":{"playername":"xErneshx","rankpoints":"22829","skgoals":"0","skassists":"1","skhits":"4","skshots":"1","skpim":"0","skplusmin":"4"},"1008923714938":{"playername":"Spiceeyquacc","rankpoints":"23207","skgoals":"3","skassists":"2","skhits":"3","skshots":"8","skpim":"0","skplusmin":"4"}}}},{"timestamp":1798606206,"clubs":{"2998":{"gfraw":"0","garaw":"4","shots":"1","opponentClubId":"7577","details":{"name":"S T I N K Y"}},"7577":{"gfraw":"4","garaw":"0","shots":"5","opponentClubId":"2998","details":{"name":"Ronaszn"}}},"players":{"7577":{"1848499591":{"playername":"jhil101","rankpoints":"24300","skgoals":"2","skassists":"1","skhits":"0","skshots":"2","skpim":"0","skplusmin":"3"},"2009873479":{"playername":"xErneshx","rankpoints":"22447","skgoals":"0","skassists":"1","skhits":"0","skshots":"0","skpim":"0","skplusmin":"3"},"1008923714938":{"playername":"Spiceeyquacc","rankpoints":"22839","skgoals":"2","skassists":"1","skhits":"0","skshots":"2","skpim":"0","skplusmin":"3"}}}},{"timestamp":1798605599,"clubs":{"7577":{"gfraw":"3","garaw":"0","shots":"11","opponentClubId":"15381","details":{"name":"Ronaszn"}},"15381":{"gfraw":"0","garaw":"3","shots":"13","opponentClubId":"7577","details":{"name":"Arctic Foxes"}}},"players":{"7577":{"1848499591":{"playername":"jhil101","rankpoints":"23931","skgoals":"2","skassists":"1","skhits":"8","skshots":"3","skpim":"0","skplusmin":"3"},"2009873479":{"playername":"xErneshx","rankpoints":"22010","skgoals":"0","skassists":"2","skhits":"12","skshots":"2","skpim":"2","skplusmin":"3"},"1008923714938":{"playername":"Spiceeyquacc","rankpoints":"22416","skgoals":"2","skassists":"2","skhits":"1","skshots":"6","skpim":"0","skplusmin":"3"}}}},{"timestamp":1798604454,"clubs":{"7577":{"gfraw":"2","garaw":"6","shots":"17","opponentClubId":"35887","details":{"name":"Ronaszn"}},"35887":{"gfraw":"6","garaw":"2","shots":"14","opponentClubId":"7577","details":{"name":"First Overall Problems"}}},"players":{"7577":{"1848499591":{"playername":"jhil101","rankpoints":"23635","skgoals":"0","skassists":"1","skhits":"8","skshots":"3","skpim":"0","skplusmin":"-4"},"2009873479":{"playername":"xErneshx","rankpoints":"21646","skgoals":"0","skassists":"1","skhits":"3","skshots":"1","skpim":"0","skplusmin":"-4"},"1008923714938":{"playername":"Spiceeyquacc","rankpoints":"22068","skgoals":"2","skassists":"0","skhits":"2","skshots":"10","skpim":"2","skplusmin":"-4"}}}},{"timestamp":1798603286,"clubs":{"7169":{"gfraw":"4","garaw":"7","shots":"19","opponentClubId":"7577","details":{"name":"Concussed"}},"7577":{"gfraw":"7","garaw":"4","shots":"15","opponentClubId":"7169","details":{"name":"Ronaszn"}}},"players":{"7577":{"1848499591":{"playername":"jhil101","rankpoints":"23872","skgoals":"2","skassists":"4","skhits":"6","skshots":"6","skpim":"0","skplusmin":"3"},"2009873479":{"playername":"xErneshx","rankpoints":"21829","skgoals":"1","skassists":"1","skhits":"15","skshots":"1","skpim":"2","skplusmin":"3"},"1008923714938":{"playername":"Spiceeyquacc","rankpoints":"22260","skgoals":"4","skassists":"3","skhits":"1","skshots":"8","skpim":"0","skplusmin":"3"}}}}]}};
+const $=id=>document.getElementById(id)
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const views={
+ 'Per game':{Pos:'Position',GP:'Games Played','P/GP':'Points/GP','G/GP':'Goals/GP','A/GP':'Assists/GP','HIT/GP':'Hits/GP','PIM/GP':'PIM/GP','+/−/GP':'+/-/GP','Win %':'Win %',RP:'RP'},
+ Totals:{Pos:'Position',OVR:'OVR',GP:'Games Played',PTS:'Points',G:'Goals',A:'Assists',SOG:'Shots','+/-':'+/-',HIT:'Hits',PIM:'PIM'},
+ 'Two-way':{'Pass %':'Pass %','Shot %':'Shot %','FO %':'FO %',TK:'Takeaways',GV:'Giveaways',INT:'Interceptions',BLK:'Blocked shots'},
+ Goalies:{GP:'Goalie games played',W:'Goalie wins',SV:'Goalie saves','SV %':'Save %',GAA:'GAA',SO:'Shutouts'},
+ Recent:{GP:'GP',PTS:'PTS',G:'G',A:'A',SOG:'SOG',HIT:'HIT',PIM:'PIM','+/-':'+/-',RP:'RP'}
+}
+let roster,recent,games,view,sort,dir
+function report(data,source){
+ const t=data.teamData
+ if(!t?.name||!t.clubId) throw Error('No matching club. Check the exact name.')
+ const id=t.clubId, players=new Map()
+ const matches=(data.recentGames?.RegularSeason??[]).filter(m=>m.clubs?.[id]?.gfraw!=null && m.clubs[id].garaw!=null)
+ .sort((a,b)=>b.timestamp-a.timestamp).slice(0,5).map(m=>{
+   const c=m.clubs[id], opponent=m.clubs[c.opponentClubId]
+   const rows=Object.values(m.players?.[id]??{}).filter(p=>p.playername).map(p=>{
+     const name=p.playername, key=name.toLowerCase()
+     const row={G:+p.skgoals||0,A:+p.skassists||0,SOG:+p.skshots||0,HIT:+p.skhits||0,PIM:+p.skpim||0,'+/-':+p.skplusmin||0}
+     row.PTS=row.G+row.A
+     const total=players.get(key)??{Username:name,GP:0}
+     total.RP??=p.rankpoints??p.rankPoints
+     total.GP++
+     for(const k in row) total[k]=(total[k]??0)+row[k]
+     players.set(key,total)
+     return {Username:name,...row}
+   })
+   return {rows,opp:opponent?.details?.name??'Opponent',gf:+c.gfraw,ga:+c.garaw,date:new Date(m.timestamp*1000).toLocaleDateString()}
+ })
+ const members=Object.values(data.memberData??{}).filter(p=>p.Username).map(p=>{
+   const r={...p,RP:players.get(p.Username.toLowerCase())?.RP,OVR:p.overallRating?.['Overall Rating']}
+   for(const stat of ['Goals','Assists','Points','Hits','PIM','+/-'])
+     if(+p['Games Played']>0 && p[stat]!=null) r[stat+'/GP']=(p[stat]/p['Games Played']).toFixed(2)
+   return r
+ })
+ roster=members
+ recent=[...players.values()]
+ games=matches
+ const ratings=data.clubRating??{}
+ const metrics={'Record':t.record,'Club RP':t.rankingPoints,Overall:ratings['Club Overall Rating'],Offense:ratings['Club Offense Rating'],Defense:ratings['Club Defense Rating']}
+ $('summary').innerHTML='<div class="tag">'+source+' &nbsp; / &nbsp; GEN 5 &nbsp; / &nbsp; #'+esc(id)+'</div><h1>'+esc(t.name)+'</h1><div class="row">'+Object.entries(metrics).map(([k,v])=>'<div><label>'+k+'</label><strong>'+esc(v)+'</strong></div>').join('')+'</div>'
+ $('formTitle').textContent=games.length?'Recent games · '+games.reduce((s,g)=>s+g.gf,0)+' GF / '+games.reduce((s,g)=>s+g.ga,0)+' GA':'No recent regular-season games'
+ $('games').innerHTML=games.map((g,i)=>'<button onclick="game('+i+')"><i class="'+(g.gf>g.ga?'':'loss')+'">'+(g.gf>g.ga?'W':g.gf<g.ga?'L':'T')+'</i><strong>'+g.gf+' – '+g.ga+'</strong><small>vs '+esc(g.opp)+'</small></button>').join('')
+ selectView(roster.length?'Per game':'Recent')
+}
+function selectView(name){
+ view=name
+ sort=({'Per game':'Points/GP',Totals:'Points','Two-way':'Takeaways',Goalies:'Goalie games played',Recent:'PTS'})[view]
+ dir=-1
+ draw()
+}
+function draw(){
+ $('tabs').innerHTML=Object.keys(views).map(k=>'<button class="'+(k===view?'on':'')+'">'+k+'</button>').join('')
+ for(const b of $('tabs').children)b.onclick=()=>selectView(b.textContent)
+ const columns={Player:'Username',...views[view]}
+ const rows=view==='Recent'?recent.slice():roster.filter(p=>view!=='Goalies'||+p['Goalie games played']>0)
+ rows.sort((a,b)=>{
+   const x=a[sort],y=b[sort]
+   if(x==null||y==null)return Number(x==null)-Number(y==null)
+   return dir*(isFinite(x)&&isFinite(y)?x-y:String(x).localeCompare(String(y)))
+ })
+ $('grid').innerHTML='<table><thead><tr>'+Object.entries(columns).map(([k,v])=>'<th><button title="'+v+'" class="'+(v===sort?'sorted':'')+'">'+k+(v===sort?(dir<0?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map(p=>'<tr>'+Object.values(columns).map(v=>'<td class="'+(v===sort?'sorted':'')+'">'+(v==='Username'?'<button>'+esc(p.Username)+'</button>':esc(p[v]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<p>　No players with recorded games in this view.</p>')
+ $('grid').querySelectorAll('th button').forEach(b=>b.onclick=()=>{dir=b.title===sort?-dir:-1;sort=b.title;draw()})
+ $('grid').querySelectorAll('td button').forEach((b,i)=>b.onclick=()=>player(rows[i].Username))
+ $('note').textContent=(view==='Recent'?'Regular-season totals across the games above, including guests.':view==='Goalies'?'Members with goalie appearances.':'Club members • Skater GP excludes goalie appearances.')+' Select a player for their game log. RP comes from the latest available appearance. A dash means unavailable.'
+}
+function log(title,rows){
+ $('body').innerHTML='<h2>'+esc(title)+'</h2>'+(rows.length?'<div class="scroll"><table><tr>'+Object.keys(rows[0]).map(k=>'<th>'+k+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>':'No recent appearances recorded.')
+ $('detail').showModal()
+}
+function game(i){
+ const g=games[i]
+ log(g.gf+' – '+g.ga+' vs '+g.opp+' · '+g.date,g.rows)
+}
+function player(name){
+ const rows=[]
+ for(const g of games){
+   const p=g.rows.find(r=>r.Username.toLowerCase()===name.toLowerCase())
+   if(p){const {Username,...stats}=p; rows.push({Opponent:g.opp,...stats})}
+ }
+ log(name+' · Recent games',rows)
+}
+const offline=location.protocol==='file:'
+$('message').textContent=offline?'Offline sample • Use the Start launcher in this folder for live searches.':'Showing a sample. Search for a club to load live stats.'
+$('search').hidden=offline
+if(offline)$('search').style.display='none'
+$('search').onsubmit=async event=>{
+ event.preventDefault()
+ const name=$('club').value.trim()
+ if(!name)return
+ const btn=$('search').querySelector('button')
+ if(btn.disabled)return
+ btn.disabled=true
+ $('message').textContent='Looking up '+name+'…'
+ try{
+   const response=await fetch('/club?'+encodeURIComponent(name))
+   if(!response.ok)throw Error(response.status===404?'Club not found.':'Club service unavailable ('+response.status+').')
+   report(await response.json(),'Live')
+   $('message').textContent='Updated '+new Date().toLocaleTimeString()+' • Select a score for the box score.'
+ }catch(e){$('message').textContent=e.message+' Previous report retained.'}
+ finally{btn.disabled=false}
+}
+report(sample,'Sample')
+</script></html>
