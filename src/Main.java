@@ -63,16 +63,16 @@ public class Main {
         System.out.println();
 
         System.out.printf(
-                "%-15s %-14s %4s %6s %6s %7s %7s %7s %8s%n",
+                "%-15s %-14s %4s %6s %6s %7s %7s %7s %8s %7s%n",
                 "Username", "Position", "GP", "G/GP", "A/GP",
-                "PIM/GP", "HIT/GP", "+/-/GP", "RP"
+                "PIM/GP", "HIT/GP", "+/-/GP", "RP", "Win%"
         );
 
-        System.out.println("------------------------------------------------------------------------------------");
+        System.out.println("--------------------------------------------------------------------------------------------");
 
         for (Player p : t.getPlayers()) {
             System.out.printf(
-                    "%-15s %-14s %4s %6s %6s %7s %7s %7s %8s%n",
+                    "%-15s %-14s %4s %6s %6s %7s %7s %7s %8s %7s%n",
                     p.getName(),
                     p.getPosition(),
                     p.getGps(),
@@ -81,7 +81,8 @@ public class Main {
                     p.getPimsPerGame(),
                     p.getHitsPerGame(),
                     p.getPlusMinusPerGame(),
-                    p.getRankPoints()
+                    p.getRankPoints(),
+                    p.getWinPercentage()
             );
         }
     }

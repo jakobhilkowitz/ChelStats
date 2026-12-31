@@ -229,6 +229,7 @@ public class JsonReader {
             String name = extractValueAfterKeyFlexible(playerObj, "\"playername\"");
             String rp = extractValueAfterKeyFlexible(playerObj, "\"rankpoints\"");
             if (rp == null) rp = extractValueAfterKeyFlexible(playerObj, "\"rankPoints\""); // just in case
+            String winPercentage = extractValueAfterKeyFlexible(playerObj, "\"Win %\"");
 
             if (name != null) {
                 // add if missing
@@ -238,6 +239,9 @@ public class JsonReader {
                 Player existing = findPlayerById(team, playerId);
                 if (existing != null && rp != null) {
                     existing.setRankPoints(rp);
+                }
+                if (existing != null && winPercentage != null) {
+                    existing.setWinPercentage(winPercentage);
                 }
             }
 
@@ -313,6 +317,9 @@ public class JsonReader {
             // Fill Player fields (you already added setters)
             p.setPosition(extractValueAfterKeyFlexible(statsJson, "\"Position\""));
             p.setGps(extractValueAfterKeyFlexible(statsJson, "\"GPs\""));
+
+
+//            p.setWinPercentage(extractValueAfterKeyFlexible(statsJson, "\"Win %\""));
 
             p.setGoalsPerGame(extractValueAfterKeyFlexible(statsJson, "\"Goals per game\""));
             p.setAssistsPerGame(extractValueAfterKeyFlexible(statsJson, "\"Assists per game\""));

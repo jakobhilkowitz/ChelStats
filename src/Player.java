@@ -6,6 +6,10 @@ public class Player {
     // NEW fields (from player stats API)
     private String position;
     private String gps;
+
+
+
+    private String winPercentage;
     private String goalsPerGame;
     private String assistsPerGame;
     private String pimsPerGame;
@@ -22,6 +26,13 @@ public class Player {
         this.pointsPerGame = pointsPerGame;
     }
 
+    public String getWinPercentage() {
+        return winPercentage;
+    }
+
+    public void setWinPercentage(String winPercentage) {
+        this.winPercentage = winPercentage;
+    }
     public String getRankPoints() {
         return rankPoints;
     }
